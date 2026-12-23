@@ -122,11 +122,9 @@ body,header,.unit,b,p,a,.s9 a,.s9 aside,.s9 aside b,.s9 aside a{font-family:-app
 .s9 .contacts a{font-weight:550;letter-spacing:-.02em}
 body.phone{height:auto;background:#020105}
 .phone .shell,.phone main{position:static;display:block;width:100%;aspect-ratio:auto;overflow:visible;container-type:normal}
-.phone main>canvas{position:fixed;inset:50% auto auto 50%;width:100svh;width:100dvh;z-index:2;
- mask-image:linear-gradient(90deg,black 5%,transparent 10%,transparent 90%,black 95%),linear-gradient(black 4.5%,transparent 7%,transparent 93%,black 95.5%);
- -webkit-mask-image:linear-gradient(90deg,black 5%,transparent 10%,transparent 90%,black 95%),linear-gradient(black 4.5%,transparent 7%,transparent 93%,black 95.5%);
+.phone main>canvas{position:fixed;inset:50% auto auto 50%;width:100svh;width:100dvh;z-index:0;
  height:100vw;transform:translate(-50%,-50%) rotate(90deg);pointer-events:none}
-.phone main section{position:relative;display:flex;flex-direction:column;align-items:flex-start;aspect-ratio:auto;padding:max(62px,10svh) 7vw;max-width:680px;margin:auto;text-align:left;background:#020105}
+.phone main section{position:relative;display:flex;flex-direction:column;align-items:flex-start;aspect-ratio:auto;padding:clamp(36px,5svh,54px) 9vw;max-width:680px;margin:auto;text-align:left;background:transparent}
 .phone section:after,.phone small,.phone .inner>img,.phone .s2 .tile{display:none}
 .phone main .b{min-height:100svh;padding-top:10svh;padding-bottom:calc(16svh + 22vw);background:transparent}
 .phone .b>img{position:static;width:168px;margin-left:-10px}
@@ -149,13 +147,15 @@ body.phone{height:auto;background:#020105}
 .phone main .step{padding-left:56px}
 .phone main strong{position:absolute;top:15px;left:0;font-size:34px}
 .phone main :is(footer,blockquote){font-size:23px;margin:28px 0 0;line-height:1.2}
-.phone main .s9{padding-bottom:28svh;background:#020105;mask-image:linear-gradient(black calc(100% - 21svh),transparent)}
+.phone main .s9{padding-bottom:22svh}
 .phone main aside{position:static;transform:none;width:min(100%,340px);margin:34px auto 0;padding:24px;border-radius:32px;border-width:2px}
 .phone main aside b{font-size:21px}
 .phone main aside img{width:76%;margin:18px auto;border-radius:14px}
 .phone main aside span{font-size:16px}
 .phone main aside a{width:100%;margin-top:16px;font-size:18px;min-height:50px;border-radius:30px;gap:9px}
 .phone main aside svg{width:23px;height:23px}
+.phone main section :is(h1,h2,p,header,footer,.unit,blockquote){text-shadow:0 1px 3px #020105,0 0 7px #020105,0 0 14px #020105}
+.phone main section{scroll-margin-top:5svh}
 
 </style><div class="shell"><main></main></div>
 <script>
@@ -244,6 +244,12 @@ function select(n){
 }
 function orbit(a){
  // Fixed rounded orbit. Project its point into the rotating canvas frame.
+ if(portrait.matches){
+  // Turn the rim with the perimeter so it stays tangent along the sides.
+  const [u,v]=point(a), normal=Math.atan2(sin(a)**5,cos(a)**5);
+  const c=cos(normal),d=sin(normal),r=1400+2450*d*d;
+  return [u*c+v*d-r,v*c-u*d,r,normal]
+ }
  const c=cos(a),d=sin(a),r=1080+1760*d*d;
  const [x,y]=point(a);
  return [x*c+y*d-r,y*c-x*d,r,a]
@@ -325,6 +331,14 @@ light(fx,fy,197,166,'#fff2ff91');light(fx,fy,89,89,'#fff');light(fx,fy,48,48,'#f
 light(fx,fy,352,3.8,'#ffffffcd');light(fx,fy,3.5,145,'#ffffffdf');
 light(fx,fy,236,1.55,'#fff');light(fx,fy,1.6,104,'#fff');
 g.restore()
+if(portrait.matches){
+ // Let both ends of the arc dissolve into space around the moving flare.
+ const [u,v]=point(bearing);
+ const haze=g.createRadialGradient(960+u,540+v,0,960+u,540+v,780);
+ for(const [stop,alpha] of [[0,0],[.22,0],[.45,.24],[.72,.8],[1,1]])
+  haze.addColorStop(stop,'rgba(2,1,5,'+alpha+')');
+ g.fillStyle=haze;g.fillRect(0,0,1920,1080)
+}
 }
 
 let filter=0;
